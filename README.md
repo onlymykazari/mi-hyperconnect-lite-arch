@@ -9,7 +9,11 @@
 - 通过 `cargo build --release --locked` 编译纯 Rust 协议栈与 `egui` 桌面端；
 - 安装 `mi-hyperconnect` 到 `/usr/bin`，并安装桌面入口、SVG 图标、MIT 许可与第三方声明文件；
 - 应用 `fix-linux-gtk-tray.patch`：修复上游 Linux 端未初始化 GTK 就创建 AppIndicator 托盘导致的启动崩溃
-  （`GTK has not been initialized. Call gtk::init first.`），并在托盘循环中泵送 GTK 事件。
+  （`GTK has not been initialized. Call gtk::init first.`），并在托盘循环中泵送 GTK 事件；
+- 应用 `fix-linux-ui-compat.patch`：
+  - 补齐 `noto-fonts-cjk-vf` 的字体路径 `/usr/share/fonts/noto-cjk/NotoSansCJK-VF.otf.ttc` 并自动扫描常见 CJK 字体目录，解决界面中文显示为方块的问题；
+  - 修复 Wayland HiDPI（scale=2）下 eframe 0.31 把窗口尺寸错误放大一倍（`448x536` 变成 `896x1072`）的问题；
+  - 修复重复启动/托盘打开设置时单实例 IPC 反复派生 `--settings` 进程导致的假死与进程风暴。
 
 ## 本地使用 yay 安装/重建
 

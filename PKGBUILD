@@ -2,7 +2,7 @@
 pkgname=mi-hyperconnect-lite
 pkgver=2.3.1
 _upstream_tag=v2.3.1
-pkgrel=2
+pkgrel=3
 pkgdesc="Xiaomi HyperConnect Lite — native Rust file transfer and clipboard sync for Xiaomi devices"
 arch=('aarch64' 'x86_64')
 url="https://github.com/Aurum807/mi-hyperconnect-lite"
@@ -43,15 +43,18 @@ install="$pkgname.install"
 source=(
   "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$_upstream_tag.tar.gz"
   "fix-linux-gtk-tray.patch"
+  "fix-linux-ui-compat.patch"
 )
 sha256sums=(
   '27ace0d39b05c1babbf253a9eb05018171825b6730acae078ba68ae68148d7a7'
   'b5b7e92257c8ec050b4841a5fc2f0f34312fbbec57a62b9524417d0ca50a6c9f'
+  '186ee050427c5f6baaab126c48e23ec431979784dac0053dc9d01e6b7ab29c75'
 )
 
 prepare() {
   cd "$srcdir/$pkgname-$pkgver"
   patch -Np1 -i "$srcdir/fix-linux-gtk-tray.patch"
+  patch -Np1 -i "$srcdir/fix-linux-ui-compat.patch"
 }
 
 build() {

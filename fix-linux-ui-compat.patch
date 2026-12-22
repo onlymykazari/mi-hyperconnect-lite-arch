@@ -1,0 +1,140 @@
+--- a/crates/app/src/ui.rs
++++ b/crates/app/src/ui.rs
+@@ -338,6 +338,11 @@
+         if (self.last_window_h - h).abs() > 1.0 {
+             self.last_window_h = h;
+             ctx.send_viewport_cmd(ViewportCommand::InnerSize(Vec2::new(WIN_W, h)));
++            #[cfg(target_os = "linux")]
++            {
++                ctx.send_viewport_cmd(ViewportCommand::MinInnerSize(Vec2::new(WIN_W, h)));
++                ctx.send_viewport_cmd(ViewportCommand::MaxInnerSize(Vec2::new(WIN_W, h)));
++            }
+         }
+     }
+ 
+@@ -345,6 +350,11 @@
+         if (self.last_window_h - h).abs() > 1.0 {
+             self.last_window_h = h;
+             ctx.send_viewport_cmd(ViewportCommand::InnerSize(Vec2::new(WIN_W, h)));
++            #[cfg(target_os = "linux")]
++            {
++                ctx.send_viewport_cmd(ViewportCommand::MinInnerSize(Vec2::new(WIN_W, h)));
++                ctx.send_viewport_cmd(ViewportCommand::MaxInnerSize(Vec2::new(WIN_W, h)));
++            }
+         }
+     }
+ 
+@@ -2599,6 +2609,17 @@
+ 
+ impl eframe::App for MiApp {
+     fn update(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
++        #[cfg(target_os = "linux")]
++        {
++            let sz = ctx.screen_rect().size();
++            if (sz.x - WIN_W).abs() > 1.0 {
++                let h = self.last_window_h;
++                ctx.send_viewport_cmd(ViewportCommand::MinInnerSize(Vec2::new(WIN_W, h)));
++                ctx.send_viewport_cmd(ViewportCommand::MaxInnerSize(Vec2::new(WIN_W, h)));
++                ctx.send_viewport_cmd(ViewportCommand::InnerSize(Vec2::new(WIN_W, h)));
++                ctx.request_repaint();
++            }
++        }
+         if !self.rounded_applied {
+             win32_window::apply_rounded_corners(frame);
+             self.rounded_applied = true;
+@@ -3208,27 +3229,58 @@
+         r"C:\Windows\Fonts\simhei.ttf".to_string(),
+         "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc".to_string(),
+         "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc".to_string(),
++        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc".to_string(),
++        "/usr/share/fonts/noto-cjk/NotoSansCJK-VF.otf.ttc".to_string(),
+         "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc".to_string(),
+     ]);
+     let mut fonts = FontDefinitions::default();
++    let mut cjk_bytes = None;
+     for path in &candidates {
+         if let Ok(bytes) = std::fs::read(path) {
+-            fonts
+-                .font_data
+-                .insert("cjk".into(), Arc::new(FontData::from_owned(bytes)));
+-            fonts
+-                .families
+-                .entry(FontFamily::Proportional)
+-                .or_default()
+-                .insert(0, "cjk".into());
+-            fonts
+-                .families
+-                .entry(FontFamily::Monospace)
+-                .or_default()
+-                .push("cjk".into());
++            cjk_bytes = Some(bytes);
+             break;
+         }
+     }
++    if cjk_bytes.is_none() {
++        for dir in [
++            "/usr/share/fonts/noto-cjk",
++            "/usr/share/fonts/opentype/noto",
++            "/usr/share/fonts/truetype/noto",
++            "/usr/share/fonts",
++        ] {
++            let Ok(entries) = std::fs::read_dir(dir) else {
++                continue;
++            };
++            for entry in entries.flatten() {
++                let name = entry.file_name().to_string_lossy().to_string();
++                if (name.starts_with("NotoSansCJK") || name.starts_with("MiSans"))
++                    && (name.ends_with(".ttc") || name.ends_with(".ttf") || name.ends_with(".otf"))
++                    && let Ok(bytes) = std::fs::read(entry.path())
++                {
++                    cjk_bytes = Some(bytes);
++                    break;
++                }
++            }
++            if cjk_bytes.is_some() {
++                break;
++            }
++        }
++    }
++    if let Some(bytes) = cjk_bytes {
++        fonts
++            .font_data
++            .insert("cjk".into(), Arc::new(FontData::from_owned(bytes)));
++        fonts
++            .families
++            .entry(FontFamily::Proportional)
++            .or_default()
++            .insert(0, "cjk".into());
++        fonts
++            .families
++            .entry(FontFamily::Monospace)
++            .or_default()
++            .push("cjk".into());
++    }
+     ctx.set_fonts(fonts);
+ }
+ 
+--- a/crates/app/src/ipc.rs
++++ b/crates/app/src/ipc.rs
+@@ -613,6 +613,11 @@
+     if crate::win32_window::focus_existing_window_by_title("小米互联轻量版") {
+         return;
+     }
++    // A settings window already holds the single-instance lock: do not spawn another
++    // process (it would fail the lock and ping IPC again, causing an endless spawn loop).
++    if crate::single_instance::acquire_settings().is_none() {
++        return;
++    }
+     let Ok(exe) = std::env::current_exe() else {
+         return;
+     };
+@@ -636,6 +641,9 @@
+     {
+         return;
+     }
++    if crate::single_instance::acquire_send().is_none() {
++        return;
++    }
+     let Ok(exe) = std::env::current_exe() else {
+         return;
+     };
