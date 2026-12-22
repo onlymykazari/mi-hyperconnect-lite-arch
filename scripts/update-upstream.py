@@ -99,11 +99,10 @@ def main() -> int:
         )
     pkgbuild = re.sub(r"^pkgrel=.*$", "pkgrel=1", pkgbuild, count=1, flags=re.M)
     pkgbuild = re.sub(
-        r"sha256sums=\([^)]*\)",
-        f"sha256sums=('{source_hash}')",
+        r"(sha256sums=\(\n  ')[0-9a-f]{64}(')",
+        rf"\g<1>{source_hash}\g<2>",
         pkgbuild,
         count=1,
-        flags=re.S,
     )
     PKGBUILD.write_text(pkgbuild, encoding="utf-8")
 

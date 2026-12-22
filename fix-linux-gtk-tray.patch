@@ -1,0 +1,67 @@
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2409,6 +2409,7 @@
+  "directories",
+  "eframe",
+  "egui",
++ "gtk",
+  "if-addrs",
+  "image",
+  "mi-core",
+--- a/crates/app/Cargo.toml
++++ b/crates/app/Cargo.toml
+@@ -35,3 +35,6 @@
+ tracing-subscriber.workspace = true
+ tray-icon.workspace = true
+ uuid.workspace = true
++
++[target.'cfg(target_os = "linux")'.dependencies]
++gtk = "0.19"
+--- a/crates/app/src/tray.rs
++++ b/crates/app/src/tray.rs
+@@ -114,8 +114,27 @@
+     menu_ids: LinuxMenuIds,
+ }
+ 
++#[cfg(target_os = "linux")]
++fn ensure_gtk_initialized() -> Result<()> {
++    if !gtk::is_initialized() {
++        gtk::init().map_err(|e| anyhow::anyhow!("gtk init: {e}"))?;
++    }
++    Ok(())
++}
++
++#[cfg(target_os = "linux")]
++fn pump_gtk_events() {
++    if gtk::is_initialized() {
++        while gtk::events_pending() {
++            gtk::main_iteration_do(false);
++        }
++    }
++}
++
+ impl AppTray {
+     pub fn new(wake: Arc<dyn Fn() + Send + Sync>, open_mode: TrayOpenMode) -> Result<Self> {
++        #[cfg(target_os = "linux")]
++        ensure_gtk_initialized()?;
+         let (tx, rx) = mpsc::channel();
+         DISPATCH
+             .mode
+@@ -173,6 +192,8 @@
+     }
+ 
+     pub fn poll_action(&self) -> Option<TrayAction> {
++        #[cfg(target_os = "linux")]
++        pump_gtk_events();
+         #[cfg(not(target_os = "windows"))]
+         while let Ok(event) = MenuEvent::receiver().try_recv() {
+             if event.id == self.menu_ids.send {
+@@ -380,6 +401,8 @@
+                 }
+             }
+         }
++        #[cfg(target_os = "linux")]
++        pump_gtk_events();
+         if let Some(t) = &tray {
+             while let Some(action) = t.poll_action() {
+                 match action {

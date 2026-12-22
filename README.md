@@ -7,7 +7,9 @@
 
 - 使用系统 Rust（`edition = "2024"`，要求 Rust ≥ 1.92）与上游 `Cargo.lock` 进行锁定构建；
 - 通过 `cargo build --release --locked` 编译纯 Rust 协议栈与 `egui` 桌面端；
-- 安装 `mi-hyperconnect` 到 `/usr/bin`，并安装桌面入口、SVG 图标、MIT 许可与第三方声明文件。
+- 安装 `mi-hyperconnect` 到 `/usr/bin`，并安装桌面入口、SVG 图标、MIT 许可与第三方声明文件；
+- 应用 `fix-linux-gtk-tray.patch`：修复上游 Linux 端未初始化 GTK 就创建 AppIndicator 托盘导致的启动崩溃
+  （`GTK has not been initialized. Call gtk::init first.`），并在托盘循环中泵送 GTK 事件。
 
 ## 本地使用 yay 安装/重建
 
