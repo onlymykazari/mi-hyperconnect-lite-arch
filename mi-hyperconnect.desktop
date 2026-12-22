@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Mi HyperConnect Lite
+Name[zh_CN]=小米互联轻量版
+Comment=Native Xiaomi HyperConnect file transfer and clipboard sync
+Comment[zh_CN]=小米互联原生互传与剪贴板同步
+Exec=mi-hyperconnect
+Icon=mi-hyperconnect
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=Xiaomi;HyperConnect;FileTransfer;Clipboard;
+StartupNotify=true
+StartupWMClass=mi-hyperconnect
