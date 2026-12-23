@@ -1,8 +1,8 @@
 # Maintainer: onlymykazari <onlymykazari@users.noreply.github.com>
 pkgname=mi-hyperconnect-lite
-pkgver=2.3.1
-_upstream_tag=v2.3.1
-pkgrel=3
+pkgver=2.3.2
+_upstream_tag=v2.3.2
+pkgrel=1
 pkgdesc="Xiaomi HyperConnect Lite — native Rust file transfer and clipboard sync for Xiaomi devices"
 arch=('aarch64' 'x86_64')
 url="https://github.com/Aurum807/mi-hyperconnect-lite"
@@ -46,7 +46,7 @@ source=(
   "fix-linux-ui-compat.patch"
 )
 sha256sums=(
-  '27ace0d39b05c1babbf253a9eb05018171825b6730acae078ba68ae68148d7a7'
+  'b0fe7bf47e796b20dd78d026d2b5692f871f1b6050d5342e07157cf152c7e2e2'
   'b5b7e92257c8ec050b4841a5fc2f0f34312fbbec57a62b9524417d0ca50a6c9f'
   '186ee050427c5f6baaab126c48e23ec431979784dac0053dc9d01e6b7ab29c75'
 )
