@@ -1,6 +1,6 @@
 pkgbase = mi-hyperconnect-lite
 	pkgdesc = Xiaomi HyperConnect Lite — native Rust file transfer and clipboard sync for Xiaomi devices
-	pkgver = 2.4.2
+	pkgver = 2.4.4
 	pkgrel = 1
 	url = https://github.com/Aurum807/mi-hyperconnect-lite
 	install = mi-hyperconnect-lite.install
@@ -33,10 +33,10 @@ pkgbase = mi-hyperconnect-lite
 	optdepends = noto-fonts-cjk: Chinese font fallback for the UI
 	optdepends = xdg-desktop-portal: native file picker dialogs
 	optdepends = xdg-utils: open links with the system default handler
-	source = mi-hyperconnect-lite-2.4.2.tar.gz::https://github.com/Aurum807/mi-hyperconnect-lite/archive/refs/tags/v2.4.2.tar.gz
+	source = mi-hyperconnect-lite-2.4.4.tar.gz::https://github.com/Aurum807/mi-hyperconnect-lite/archive/refs/tags/v2.4.4.tar.gz
 	source = fix-linux-gtk-tray.patch
 	source = fix-linux-ui-compat.patch
-	sha256sums = f69fa38d7882cf658868ac70dc5b882945abccecba3b720f94695e41c58e2830
+	sha256sums = db9a862877e95a47282299321a13dd0173a1caaf97d3ed0f810b10defce9769a
 	sha256sums = b5b7e92257c8ec050b4841a5fc2f0f34312fbbec57a62b9524417d0ca50a6c9f
 	sha256sums = 186ee050427c5f6baaab126c48e23ec431979784dac0053dc9d01e6b7ab29c75
 
